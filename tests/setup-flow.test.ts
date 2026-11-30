@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { type Agent } from "~/shared/agent/agent";
+import type { Agent } from "~/shared/agent/agent";
 import { ApprovalWitness, fingerprintOf } from "~/shared/domain/approval";
 import { riskOf, summarize, type ChangeRecord } from "~/shared/domain/change";
 import type { CopySource, CourseShell } from "~/shared/domain/content";

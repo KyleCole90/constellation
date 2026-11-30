@@ -52,6 +52,62 @@ const restrictImports = (
 const RENDERER_IS_UNTRUSTED =
   "The renderer is untrusted and gets no network or Node access. Ask main over IPC.";
 
+type RuleSetting = "error" | ["error", ...unknown[]];
+
+const PROMISE_AND_ERROR_RULES: Record<string, RuleSetting> = {
+  "typescript/no-misused-promises": "error",
+  "typescript/return-await": ["error", "error-handling-correctness-only"],
+  "eslint/no-throw-literal": "error",
+  "eslint/prefer-promise-reject-errors": "error",
+  "unicorn/catch-error-name": "error",
+  "unicorn/prefer-optional-catch-binding": "error",
+};
+
+const TYPE_SAFETY_RULES: Record<string, RuleSetting> = {
+  "typescript/ban-ts-comment": "error",
+  "typescript/no-empty-object-type": "error",
+  "typescript/no-unsafe-function-type": "error",
+  "typescript/no-import-type-side-effects": "error",
+  "typescript/consistent-type-imports": "error",
+  "typescript/no-require-imports": "error",
+};
+
+const CORRECTNESS_GUARD_RULES: Record<string, RuleSetting> = {
+  "eslint/eqeqeq": ["error", "always", { null: "ignore" }],
+  "eslint/no-self-compare": "error",
+  "eslint/no-case-declarations": "error",
+  "eslint/no-prototype-builtins": "error",
+  "eslint/no-var": "error",
+  "eslint/no-useless-assignment": "error",
+  "eslint/no-array-constructor": "error",
+  "eslint/no-new-wrappers": "error",
+  "eslint/no-regex-spaces": "error",
+};
+
+const CODE_HYGIENE_RULES: Record<string, RuleSetting> = {
+  "eslint/object-shorthand": "error",
+  "eslint/prefer-arrow-callback": ["error", { allowNamedFunctions: true }],
+  "eslint/prefer-object-has-own": "error",
+  "eslint/prefer-rest-params": "error",
+  "eslint/prefer-spread": "error",
+  "unicorn/consistent-empty-array-spread": "error",
+  "unicorn/no-hex-escape": "error",
+  "unicorn/no-magic-array-flat-depth": "error",
+  "unicorn/no-typeof-undefined": "error",
+  "unicorn/no-unnecessary-slice-end": "error",
+  "unicorn/prefer-array-index-of": "error",
+  "unicorn/prefer-array-some": "error",
+  "unicorn/prefer-node-protocol": "error",
+  "unicorn/prefer-string-slice": "error",
+};
+
+const REACT_GUARD_RULES: Record<string, RuleSetting> = {
+  "react/checked-requires-onchange-or-readonly": "error",
+  "react/display-name": "error",
+  "react/require-render-return": "error",
+  "react/unsupported-syntax": "error",
+};
+
 export default defineConfig({
   plugins: [
     tanstackRouter({
@@ -96,7 +152,10 @@ export default defineConfig({
     retry: 0,
   },
   staged: {
-    "*": ["vp fmt --no-error-on-unmatched-pattern", "vp lint --no-error-on-unmatched-pattern"],
+    "*": [
+      "vp fmt --no-error-on-unmatched-pattern",
+      "vp lint --deny-warnings --no-error-on-unmatched-pattern",
+    ],
     "{*.{js,jsx,ts,tsx,mjs,cjs,mts,cts},package.json,knip.json}": () => "npm run knip",
   },
   fmt: {
@@ -111,9 +170,9 @@ export default defineConfig({
       shadcn: { ui: "~/renderer/components/ui" },
     },
     categories: {
-      correctness: "warn",
-      suspicious: "warn",
-      perf: "warn",
+      correctness: "error",
+      suspicious: "error",
+      perf: "error",
     },
     rules: {
       "constellation/no-vp-server-spawn": "error",
@@ -126,17 +185,20 @@ export default defineConfig({
       "typescript/no-explicit-any": "error",
       "typescript/switch-exhaustiveness-check": "error",
       "typescript/no-unnecessary-type-assertion": "error",
+      ...PROMISE_AND_ERROR_RULES,
+      ...TYPE_SAFETY_RULES,
+      ...CORRECTNESS_GUARD_RULES,
+      ...CODE_HYGIENE_RULES,
+      ...REACT_GUARD_RULES,
       "typescript/consistent-return": "off",
       "typescript/unbound-method": "off",
       "typescript/no-unnecessary-type-arguments": "off",
       "typescript/no-misused-spread": "off",
       "typescript/no-meaningless-void-operator": "off",
-      "typescript/require-array-sort-compare": "off",
       "typescript/restrict-template-expressions": "off",
       "typescript/no-unnecessary-template-expression": "off",
       "typescript/no-unsafe-type-assertion": "off",
       "oxc/no-accumulating-spread": "error",
-      "eslint/no-control-regex": "off",
       "typescript/no-this-alias": "off",
       "unicorn/prefer-add-event-listener": "off",
       "unicorn/prefer-string-starts-ends-with": "off",
@@ -178,6 +240,17 @@ export default defineConfig({
       "eslint/no-underscore-dangle": "off",
     },
     overrides: [
+      {
+        files: ["**/*.{ts,tsx,mts,cts}"],
+        rules: {
+          "eslint/no-throw-literal": "off",
+          "typescript/only-throw-error": [
+            "error",
+            { allow: [{ from: "package", package: "@tanstack/router-core", name: "Redirect" }] },
+          ],
+          "typescript/use-unknown-in-catch-callback-variable": "error",
+        },
+      },
       {
         files: ["src/renderer/**", "src/shared/**"],
         rules: {

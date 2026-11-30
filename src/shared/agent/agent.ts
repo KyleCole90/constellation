@@ -1,11 +1,11 @@
 import * as v from "valibot";
 import { lateOf } from "~/shared/domain/blank";
-import {
-  type ChangeContent,
-  type ChangePatch,
-  type ChangeRecord,
-  type GradeContent,
-  type RubricScore,
+import type {
+  ChangeContent,
+  ChangePatch,
+  ChangeRecord,
+  GradeContent,
+  RubricScore,
 } from "~/shared/domain/change";
 import type { CourseContent } from "~/shared/domain/content";
 import type { ChangeId, IsoTime, LmsRef, Result, SchoolId } from "~/shared/domain/ids";

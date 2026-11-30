@@ -1,4 +1,4 @@
-import { type Brand, type IsoDate, type IsoTime } from "./ids";
+import type { Brand, IsoDate, IsoTime } from "./ids";
 
 export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 export interface DateShiftOptions {
