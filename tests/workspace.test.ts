@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { DRAFT_GRADE_REQUEST } from "~/shared/agent/agent";
-import { ApprovalWitness } from "~/shared/domain/approval";
+import type { ApprovalWitness } from "~/shared/domain/approval";
 import { summarize, zeroPatch, type ChangePatch } from "~/shared/domain/change";
 import { type ChangeId, type LmsRef, isoTime } from "~/shared/domain/ids";
 import { previewOf } from "~/shared/domain/preview";

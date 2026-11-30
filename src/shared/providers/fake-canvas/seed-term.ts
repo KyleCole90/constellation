@@ -204,7 +204,7 @@ const composeBody = ({
   foreign,
 }: ComposeArgs): RawBody => {
   const id = (n: number) => courseId * 100 + n;
-  const dues = DUES[`${term.name}|${[...term.days].sort().join(",")}`] ?? {
+  const dues = DUES[`${term.name}|${[...term.days].sort((a, b) => a - b).join(",")}`] ?? {
     early: term.start,
     mid: term.start,
     late: term.end,

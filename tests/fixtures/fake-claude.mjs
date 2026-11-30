@@ -14,27 +14,27 @@ if (args[0] === "auth") {
   process.exit(auth.loggedIn ? 0 : 1);
 }
 
+process.stdin.setEncoding("utf8");
 let stdin = "";
-process.stdin.on("data", (chunk) => (stdin += chunk));
-process.stdin.on("end", async () => {
-  const started = Date.now();
-  const record = {
-    pid: process.pid,
-    argv: args,
-    env: process.env,
-    cwd: process.cwd(),
-    cwdEntries: readdirSync(process.cwd()),
-    stdin,
-    started,
-  };
-  appendFileSync(scenario.record, `${JSON.stringify(record)}\n`);
-  if (scenario.exitAtOnce !== undefined) process.exit(scenario.exitAtOnce);
-  await new Promise((resolve) => setTimeout(resolve, scenario.delayMs ?? 0));
-  for (const line of scenario.lines ?? []) process.stdout.write(`${JSON.stringify(line)}\n`);
-  appendFileSync(scenario.record, `${JSON.stringify({ pid: process.pid, ended: Date.now() })}\n`);
-  if (scenario.hang) {
-    const parent = process.ppid;
-    setInterval(() => process.ppid !== parent && process.exit(0), 100);
-    setTimeout(() => process.exit(0), 60_000);
-  } else process.exitCode = scenario.exitCode ?? 0;
-});
+for await (const chunk of process.stdin) stdin += chunk;
+
+const started = Date.now();
+const record = {
+  pid: process.pid,
+  argv: args,
+  env: process.env,
+  cwd: process.cwd(),
+  cwdEntries: readdirSync(process.cwd()),
+  stdin,
+  started,
+};
+appendFileSync(scenario.record, `${JSON.stringify(record)}\n`);
+if (scenario.exitAtOnce !== undefined) process.exit(scenario.exitAtOnce);
+await new Promise((resolve) => setTimeout(resolve, scenario.delayMs ?? 0));
+for (const line of scenario.lines ?? []) process.stdout.write(`${JSON.stringify(line)}\n`);
+appendFileSync(scenario.record, `${JSON.stringify({ pid: process.pid, ended: Date.now() })}\n`);
+if (scenario.hang) {
+  const parent = process.ppid;
+  setInterval(() => process.ppid !== parent && process.exit(0), 100);
+  setTimeout(() => process.exit(0), 60_000);
+} else process.exitCode = scenario.exitCode ?? 0;
